@@ -1,9 +1,11 @@
 package model;
 
 import java.sql.*;
+import io.github.cdimascio.dotenv.Dotenv;
 
 public class sqlConnection {
 
+    private static final Dotenv dotenv = Dotenv.load();
     private static final String url = getEnvOrDefault("DB_URL", "jdbc:mysql://localhost:3306/my_question");
     private static final String userName = getEnvOrDefault("DB_USER", "root");
     private static final String password = getEnvOrDefault("DB_PASSWORD", "");
@@ -22,7 +24,7 @@ public class sqlConnection {
     }
 
     private static String getEnvOrDefault(String envVar, String defaultValue) {
-        String value = System.getenv(envVar);
+        String value = dotenv.get(envVar);
         return value != null ? value : defaultValue;
     }
 
