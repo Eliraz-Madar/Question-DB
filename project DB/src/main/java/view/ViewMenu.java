@@ -19,13 +19,12 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
@@ -49,37 +48,64 @@ public class ViewMenu implements AbstractExamView {
 
 		primaryStage.setTitle("Exams Database");
 
-		GridPane gpRoot = new GridPane();
-		gpRoot.setPadding(new Insets(10));
-		gpRoot.setHgap(5);
+		BorderPane root = new BorderPane();
+		root.getStyleClass().add("app-root");
 
-		VBox btnBox = new VBox(15);
-		btnBox.setBackground(new Background(new BackgroundFill(Color.SILVER, CornerRadii.EMPTY, Insets.EMPTY)));
-		btnBox.setAlignment(Pos.CENTER_LEFT);
-		Button btPrintDatabase = new Button("Print all questions in Database");
-		Button btAddNewQuest = new Button("Add New Quest");
-		Button btEditQuest = new Button("Edit Quest");
-		Button btEditAnswer = new Button("Edit Answer");
-		Button btDeleteAnswer = new Button("Delete Answer");
-		Button btCreateManualExam = new Button("Create Manual Exam");
-		Button btCreateAutoExam = new Button("Create Auto Exam");
-		Button btCreateExamClone = new Button("Create Exam Clone");
-		Button btPrintTestsInMem = new Button("Print Tests In Menu");
-		Button btExitAndSave = new Button("Exit And Save");
-		Button btDeleteQuestFromDB = new Button("Delete Quest From DB");
-		Button btAddNewQuestToExistTest = new Button("Add New Quest To Exist Test");
-		btnBox.getChildren().addAll(btPrintDatabase, btAddNewQuest, btEditQuest, btDeleteQuestFromDB, btEditAnswer,
-				btDeleteAnswer, btCreateManualExam, btCreateAutoExam, btCreateExamClone, btPrintTestsInMem,
-				btAddNewQuestToExistTest, btExitAndSave);
+		VBox btnBox = new VBox(18);
+		btnBox.getStyleClass().add("sidebar");
+		btnBox.setAlignment(Pos.TOP_LEFT);
+		Label brandTitle = new Label("QUESTION DB");
+		brandTitle.getStyleClass().add("brand-title");
+		Label brandCaption = new Label("EXAM WORKSPACE");
+		brandCaption.getStyleClass().add("brand-caption");
+
+		Button btPrintDatabase = new Button("Browse questions");
+		Button btAddNewQuest = new Button("Add question");
+		Button btEditQuest = new Button("Edit question");
+		Button btEditAnswer = new Button("Edit answer");
+		Button btDeleteAnswer = new Button("Delete answer");
+		Button btCreateManualExam = new Button("Create manual exam");
+		Button btCreateAutoExam = new Button("Create auto exam");
+		Button btCreateExamClone = new Button("Clone an exam");
+		Button btPrintTestsInMem = new Button("View saved exams");
+		Button btExitAndSave = new Button("Save and exit");
+		Button btDeleteQuestFromDB = new Button("Delete question");
+		Button btAddNewQuestToExistTest = new Button("Add question to exam");
+
+		Button[] navigationButtons = { btPrintDatabase, btAddNewQuest, btEditQuest, btDeleteQuestFromDB,
+				btEditAnswer, btDeleteAnswer, btCreateManualExam, btCreateAutoExam, btCreateExamClone,
+				btPrintTestsInMem, btAddNewQuestToExistTest, btExitAndSave };
+		for (Button button : navigationButtons) {
+			button.getStyleClass().add("nav-button");
+			button.setMaxWidth(Double.MAX_VALUE);
+		}
+		btExitAndSave.getStyleClass().add("nav-button-danger");
+
+		Label questionSection = new Label("QUESTION BANK");
+		questionSection.getStyleClass().add("nav-section-label");
+		VBox questionActions = new VBox(6, btPrintDatabase, btAddNewQuest, btEditQuest, btDeleteQuestFromDB,
+				btEditAnswer, btDeleteAnswer);
+		questionActions.getStyleClass().add("nav-section");
+		Label examSection = new Label("EXAMS");
+		examSection.getStyleClass().add("nav-section-label");
+		VBox examActions = new VBox(6, btCreateManualExam, btCreateAutoExam, btCreateExamClone,
+				btPrintTestsInMem, btAddNewQuestToExistTest);
+		examActions.getStyleClass().add("nav-section");
+		btnBox.getChildren().addAll(brandTitle, brandCaption, questionSection, questionActions,
+				examSection, examActions, btExitAndSave);
+
+		ScrollPane navigationScroll = new ScrollPane(btnBox);
+		navigationScroll.getStyleClass().add("sidebar-scroll");
+		navigationScroll.setFitToWidth(true);
+		navigationScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+		navigationScroll.setPrefWidth(250);
+		root.setLeft(navigationScroll);
+
 		StackPane spRoot = new StackPane();
-		spRoot.setPadding(new Insets(100));
+		spRoot.getStyleClass().add("screen-host");
+		spRoot.setPadding(new Insets(24));
 		spRoot.setAlignment(Pos.TOP_LEFT);
-		spRoot.setBackground(new Background(new BackgroundFill(Color.DODGERBLUE, CornerRadii.EMPTY, Insets.EMPTY)));
-		spRoot.setMinWidth(550);
-		spRoot.setMinHeight(600);
-
-		gpRoot.add(btnBox, 0, 0, 1, 10);
-		gpRoot.add(spRoot, 1, 0, 3, 10);
+		spRoot.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
 		GridPane gpPrintDatabase = new GridPane();
 		GridPane gpAddNewQuest = new GridPane();
@@ -96,9 +122,47 @@ public class ViewMenu implements AbstractExamView {
 		GridPane[] gpArr = { gpPrintDatabase, gpAddNewQuest, gpEditQuest, gpDeleteQuestFromDB, gpEditAnswer,
 				gpDeleteAnswer, gpCreateManualExam, gpCreateAutoExam, gpCreateExamClone, gpPrintTestsInMem,
 				gpExitAndSave, gpAddNewQuestToExistTest };
+		for (GridPane screen : gpArr) {
+			screen.getStyleClass().add("screen");
+			screen.managedProperty().bind(screen.visibleProperty());
+			screen.setVisible(screen == gpPrintDatabase);
+		}
 
 		spRoot.getChildren().addAll(gpArr);
-		primaryStage.setScene(new Scene(gpRoot, 750, 630));
+		Label welcomeTitle = new Label("Welcome to your workspace");
+		welcomeTitle.getStyleClass().add("welcome-title");
+		Label welcomeMessage = new Label("Choose an action from the sidebar to manage questions or build exams.");
+		welcomeMessage.getStyleClass().add("welcome-message");
+		VBox welcomePanel = new VBox(10, welcomeTitle, welcomeMessage);
+		welcomePanel.getStyleClass().add("welcome-panel");
+		gpPrintDatabase.add(welcomePanel, 0, 0);
+
+		Label pageTitle = new Label("Question & Exam Management");
+		pageTitle.getStyleClass().add("page-title");
+		Label pageSubtitle = new Label("Manage your question bank and exams in one place.");
+		pageSubtitle.getStyleClass().add("page-subtitle");
+		ScrollPane contentScroll = new ScrollPane(spRoot);
+		contentScroll.getStyleClass().add("content-scroll");
+		contentScroll.setFitToWidth(true);
+		contentScroll.setFitToHeight(true);
+		contentScroll.setMinSize(0, 0);
+		for (Button button : navigationButtons) {
+			button.addEventFilter(ActionEvent.ACTION, event -> {
+				contentScroll.setHvalue(contentScroll.getHmin());
+				contentScroll.setVvalue(contentScroll.getVmin());
+			});
+		}
+
+		VBox mainContent = new VBox(16, pageTitle, pageSubtitle, contentScroll);
+		mainContent.getStyleClass().add("main-content");
+		VBox.setVgrow(contentScroll, Priority.ALWAYS);
+		root.setCenter(mainContent);
+
+		Scene scene = new Scene(root, 1024, 720);
+		scene.getStylesheets().add(getClass().getResource("/Application/styles.css").toExternalForm());
+		primaryStage.setMinWidth(820);
+		primaryStage.setMinHeight(580);
+		primaryStage.setScene(scene);
 		primaryStage.show();
 
 		try {
@@ -109,6 +173,7 @@ public class ViewMenu implements AbstractExamView {
 
 		// ******************************************PrintDatabase********************************************************
 		btPrintDatabase.setOnAction(action -> {
+			setActiveNavigation(btPrintDatabase, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.printDatabaseToUI(initExam);
 			}
@@ -125,7 +190,6 @@ public class ViewMenu implements AbstractExamView {
 
 			text.setText(initExam.toString());
 			ScrollPane s = new ScrollPane();
-			s.setBackground(new Background(new BackgroundFill(Color.AQUA, CornerRadii.EMPTY, Insets.EMPTY)));
 			s.setPannable(true);
 			s.fitToHeightProperty();
 			s.fitToWidthProperty();
@@ -134,6 +198,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ***************************************************AddNewQuest*******************************************
 		btAddNewQuest.setOnAction(action -> {
+			setActiveNavigation(btAddNewQuest, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.addNewQuestToUI(initExam);
 			}
@@ -142,6 +207,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpAddNewQuest.setVisible(true);
+			gpAddNewQuest.getChildren().clear();
 
 			Button btSubmitAmQ = new Button("Submit");
 			Button btSubmitOpenQ = new Button("Submit");
@@ -185,6 +251,8 @@ public class ViewMenu implements AbstractExamView {
 
 			StackPane spAddNewOpenQ = new StackPane();
 			StackPane spAddNewAmQ = new StackPane();
+			spAddNewOpenQ.managedProperty().bind(spAddNewOpenQ.visibleProperty());
+			spAddNewAmQ.managedProperty().bind(spAddNewAmQ.visibleProperty());
 			spAddNewOpenQ.setVisible(false);
 			spAddNewAmQ.setVisible(false);
 
@@ -311,6 +379,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ***************************************************EditQuest****************************************
 		btEditQuest.setOnAction(action -> {
+			setActiveNavigation(btEditQuest, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.editQuestToUI(initExam);
 			}
@@ -319,6 +388,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpEditQuest.setVisible(true);
+			gpEditQuest.getChildren().clear();
 
 			Label lbEditQuestion = new Label("Please select the question you would like to edit");
 			lbEditQuestion.setFont(Font.font("verdana", FontWeight.BOLD, FontPosture.REGULAR, 15));
@@ -364,7 +434,6 @@ public class ViewMenu implements AbstractExamView {
 			};
 			cmbQuestions.setOnAction(cmbQuestionsEvent);
 
-			gpEditQuest.setPrefSize(550, 610);
 			gpEditQuest.add(lbEditQuestion, 0, 0);
 			gpEditQuest.add(cmbQuestions, 0, 1);
 			gpEditQuest.add(tfSelectedQuestion, 0, 3);
@@ -373,6 +442,7 @@ public class ViewMenu implements AbstractExamView {
 		// *************************************************** Delete Question
 		// *****************************************
 		btDeleteQuestFromDB.setOnAction(action -> {
+			setActiveNavigation(btDeleteQuestFromDB, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.printDatabaseToUI(initExam);
 			}
@@ -380,6 +450,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpDeleteQuestFromDB.setVisible(true);
+			gpDeleteQuestFromDB.getChildren().clear();
 			Label lbQuestToChoose = new Label("Please Choose a Question to Delete From Database:");
 			ArrayList<String> arrQuestDeleteList = new ArrayList<String>();
 			Button btDeleteQuest = new Button("Delete");
@@ -428,6 +499,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ***************************************************EditAnswer*********************************************
 		btEditAnswer.setOnAction(action -> {
+			setActiveNavigation(btEditAnswer, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.editAnswerToUI(initExam);
 			}
@@ -435,6 +507,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpEditAnswer.setVisible(true);
+			gpEditAnswer.getChildren().clear();
 			Label lbQuestionSelect = new Label("Please select the question you would like to edit");
 			lbQuestionSelect.setFont(Font.font("verdana", FontWeight.BOLD, FontPosture.REGULAR, 15));
 			Label lblLecturer = new Label("Please select the question you would like to edit");
@@ -560,7 +633,6 @@ public class ViewMenu implements AbstractExamView {
 			};
 			cmbQuestions.setOnAction(cmbQuestionsEvent);
 
-			gpEditAnswer.setPrefSize(550, 610);
 			gpEditAnswer.add(lbQuestionSelect, 0, 0);
 			gpEditAnswer.add(cmbQuestions, 0, 1);
 			gpEditAnswer.add(cmbAnswerList, 0, 2);
@@ -572,6 +644,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ***************************************************DeleteAnswer***********************************************
 		btDeleteAnswer.setOnAction(action -> {
+			setActiveNavigation(btDeleteAnswer, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.deleteAnswerToUI(initExam);
 			}
@@ -579,6 +652,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpDeleteAnswer.setVisible(true);
+			gpDeleteAnswer.getChildren().clear();
 
 			Label lbQuestionSelect = new Label("Please select the question with the answer you would like to delete");
 			lbQuestionSelect.setFont(Font.font("verdana", FontWeight.BOLD, FontPosture.REGULAR, 15));
@@ -648,7 +722,6 @@ public class ViewMenu implements AbstractExamView {
 			};
 			cmbQuestions.setOnAction(cmbQuestionsEvent);
 
-			gpDeleteAnswer.setPrefSize(550, 610);
 			gpDeleteAnswer.add(lbQuestionSelect, 0, 0);
 			gpDeleteAnswer.add(cmbQuestions, 0, 1);
 			gpDeleteAnswer.add(cmbAnswerList, 0, 2);
@@ -657,6 +730,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ******CreateManualExam*********************************************************************************
 		btCreateManualExam.setOnAction(action -> {
+			setActiveNavigation(btCreateManualExam, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.createManualExamToUI(initExam);
 			}
@@ -664,6 +738,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpCreateManualExam.setVisible(true);
+			gpCreateManualExam.getChildren().clear();
 			Label lbManualExamName = new Label("Enter name for you test");
 			TextField tfManualExamName = new TextField();
 
@@ -715,6 +790,8 @@ public class ViewMenu implements AbstractExamView {
 			}
 			StackPane spAddNewOpenQ = new StackPane();
 			StackPane spAddNewAmQ = new StackPane();
+			spAddNewOpenQ.managedProperty().bind(spAddNewOpenQ.visibleProperty());
+			spAddNewAmQ.managedProperty().bind(spAddNewAmQ.visibleProperty());
 			spAddNewOpenQ.setVisible(false);
 			spAddNewAmQ.setVisible(false);
 
@@ -768,9 +845,7 @@ public class ViewMenu implements AbstractExamView {
 
 				text.setText(manualTest.toString());
 				ScrollPane s = new ScrollPane();
-				s.setBackground(new Background(new BackgroundFill(Color.AQUA, CornerRadii.EMPTY, Insets.EMPTY)));
 				s.setPannable(true);
-				s.setPrefSize(800, 400);
 				s.setContent(text);
 				gpPrintDatabase.getChildren().add(s);
 				// JOptionPane.showMessageDialog(null, manualTest.toString());
@@ -797,7 +872,6 @@ public class ViewMenu implements AbstractExamView {
 									.setText(tfNewOpenAns.getText());
 
 							tfNewQuest.setOnAction(tfNewQuestEvent);
-							tfLecturerID.setVisible(false);
 							tfNewOpenAns.setOnAction(tfNewOpenAnsEvent);
 							String openQ = tfNewQuest.getText();
 							String openAns = tfNewOpenAns.getText();
@@ -835,7 +909,6 @@ public class ViewMenu implements AbstractExamView {
 						public void handle(ActionEvent e) {
 							EventHandler<ActionEvent> cmbNumOfOptionsEvent = NumOfOptionsEvent -> {
 								int ansCount;
-								tfLecturerID.setVisible(false);
 								if (ansCounter != 0) {
 									gpAddnewAmQ.getChildren().clear();
 									gpAddnewAmQ.add(lbAns, 0, 0);
@@ -896,6 +969,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// *************CreateAutoExam************************************************************************
 		btCreateAutoExam.setOnAction(action -> {
+			setActiveNavigation(btCreateAutoExam, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.createAutoExamToUI(initExam);
 			}
@@ -907,6 +981,7 @@ public class ViewMenu implements AbstractExamView {
 			TextField tfAutoExamName = new TextField();
 
 			gpCreateAutoExam.setVisible(true);
+			gpCreateAutoExam.getChildren().clear();
 			Label lbQuestionSelect = new Label("Please select how many\nquestion would like");
 			lbQuestionSelect.setFont(Font.font("verdana", FontWeight.BOLD, FontPosture.REGULAR, 15));
 
@@ -946,9 +1021,7 @@ public class ViewMenu implements AbstractExamView {
 
 					text.setText(autoExam.toString());
 					ScrollPane s = new ScrollPane();
-					s.setBackground(new Background(new BackgroundFill(Color.AQUA, CornerRadii.EMPTY, Insets.EMPTY)));
 					s.setPannable(true);
-					s.setPrefSize(800, 400);
 					s.setContent(text);
 					gpPrintDatabase.getChildren().add(s);
 					gpCreateAutoExam.setVisible(false);
@@ -964,7 +1037,6 @@ public class ViewMenu implements AbstractExamView {
 			};
 			cmbNumOfQuestions.setOnAction(cmbNumOfQuestionsEvent);
 
-			gpCreateAutoExam.setPrefSize(550, 610);
 			gpCreateAutoExam.add(lbAutoExamName, 0, 1);
 			gpCreateAutoExam.add(tfAutoExamName, 0, 2);
 			gpCreateAutoExam.add(lbQuestionSelect, 0, 3);
@@ -973,6 +1045,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ******CreateExamClone**************************************************************************
 		btCreateExamClone.setOnAction(action -> {
+			setActiveNavigation(btCreateExamClone, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.createExamCloneToUI(initExam);
 			}
@@ -980,6 +1053,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpCreateExamClone.setVisible(true);
+			gpCreateExamClone.getChildren().clear();
 			Button btClone = new Button("Clone");
 			Label lbQuestionSelect = new Label("Please Select The Test you want to Clone");
 			ObservableList<String> oblTestsList = FXCollections.observableArrayList();
@@ -1024,13 +1098,13 @@ public class ViewMenu implements AbstractExamView {
 			};
 			cmbTests.setOnAction(cmbTestsEvent);
 
-			gpCreateExamClone.setPrefSize(550, 610);
 			gpCreateExamClone.add(lbQuestionSelect, 0, 0);
 			gpCreateExamClone.add(cmbTests, 0, 1);
 			gpCreateExamClone.add(btClone, 0, 2);
 		});
 		// ******PrintTestsInMem*************************************************************************
 		btPrintTestsInMem.setOnAction(action -> {
+			setActiveNavigation(btPrintTestsInMem, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.printTestsInMemToUI(initExam);
 			}
@@ -1038,6 +1112,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpPrintTestsInMem.setVisible(true);
+			gpPrintTestsInMem.getChildren().clear();
 			Label lbPrintTest = new Label("Please choose a test from the list:");
 			Button btShowTest = new Button("Show Test");
 			ObservableList<String> oblTestsList = FXCollections.observableArrayList();
@@ -1068,10 +1143,7 @@ public class ViewMenu implements AbstractExamView {
 							gpPrintDatabase.add(text, 0, 0);
 							text.setText(initExam.getTestByID(index).toString());
 							ScrollPane s = new ScrollPane();
-							s.setBackground(
-									new Background(new BackgroundFill(Color.AQUA, CornerRadii.EMPTY, Insets.EMPTY)));
 							s.setPannable(true);
-							s.setPrefSize(800, 400);
 							s.setContent(text);
 							gpPrintDatabase.getChildren().add(s);
 							gpCreateAutoExam.setVisible(false);
@@ -1089,13 +1161,13 @@ public class ViewMenu implements AbstractExamView {
 				}
 			};
 			cmbTests.setOnAction(cmbTestsEvent);
-			gpPrintTestsInMem.setPrefSize(550, 610);
 			gpPrintTestsInMem.add(lbPrintTest, 0, 0);
 			gpPrintTestsInMem.add(cmbTests, 0, 1);
 			gpPrintTestsInMem.add(btShowTest, 0, 2);
 		});
 		// *********************************ExitAndSave***********************************************
 		btExitAndSave.setOnAction(action -> {
+			setActiveNavigation(btExitAndSave, navigationButtons);
 			initExam.saveAllTestToData();
 			for (Exam_UI_EventListener l : allListeners) {
 				l.exitAndSaveToUI(initExam);
@@ -1104,6 +1176,7 @@ public class ViewMenu implements AbstractExamView {
 		});
 		// ******************************AddNewQuestToExistTest***************************************************************
 		btAddNewQuestToExistTest.setOnAction(action -> {
+			setActiveNavigation(btAddNewQuestToExistTest, navigationButtons);
 			for (Exam_UI_EventListener l : allListeners) {
 				l.addNewQuestToExistTestToUI(initExam);
 			}
@@ -1111,6 +1184,7 @@ public class ViewMenu implements AbstractExamView {
 				g.setVisible(false);
 			}
 			gpAddNewQuestToExistTest.setVisible(true);
+			gpAddNewQuestToExistTest.getChildren().clear();
 			Label lbTestToChoose = new Label("Choose a test to add question");
 			Button btAddQuest = new Button("Add Quest");
 			ObservableList<String> oblTestsList = FXCollections.observableArrayList();
@@ -1170,6 +1244,13 @@ public class ViewMenu implements AbstractExamView {
 			gpAddNewQuestToExistTest.add(cmbQuestsList, 0, 2);
 			gpAddNewQuestToExistTest.add(btAddQuest, 0, 3);
 		});
+	}
+
+	private void setActiveNavigation(Button selectedButton, Button[] navigationButtons) {
+		for (Button button : navigationButtons) {
+			button.getStyleClass().remove("active");
+		}
+		selectedButton.getStyleClass().add("active");
 	}
 
 	@Override
