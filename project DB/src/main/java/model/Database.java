@@ -76,38 +76,65 @@ public class Database implements Serializable {
     }
 
     public boolean UpdateDatabase(Question tempQ) throws FileNotFoundException, IOException {
-        if(HandelAQuestion(tempQ))
-            return true;
-        return false;
+        return handleAQuestion(tempQ);
     }
 
-    public boolean HandelAQuestion(Question tempQ){
+    public boolean handleAQuestion(Question tempQ) {
+        if (tempQ == null) {
+            return false;
+        }
+        
         int lecturerID = tempQ.lecturer;
         Connection con = mySql.con;
+        
         try {
-            String str = "INSERT INTO questions (questionID, question,lecturerID,typeQuestion) VALUES ( '" +
-                    tempQ.questionID +"', '" +tempQ.question +"', '"+ lecturerID + "', '" + tempQ.type +"')" +
-                    "ON DUPLICATE KEY UPDATE question = ' " +tempQ.question + "' ;" ;
-            PreparedStatement questionStat = con.prepareStatement(str);
-            questionStat.executeUpdate();
-            if(tempQ.type == 1){
-                AmericanQuestion tempQuest = (AmericanQuestion)tempQ;
-                PreparedStatement multipleChoiceStat = con.prepareStatement("INSERT INTO multiple_choice ( questionID, answer ) VALUES ( '" +
-                        tempQ.questionID +"' , '" + tempQuest.ansList.toString() + "' )" +
-                        "ON DUPLICATE KEY UPDATE answer = ' "+ tempQuest.ansList.toString() + "';");
-                multipleChoiceStat.executeUpdate();
-            }else{
-                PreparedStatement openQuestionStat = con.prepareStatement("INSERT INTO open_question (questionID, answer) VALUES ('"+
-                        tempQ.questionID +"' , '" + tempQ.answer + "' )" +
-                        "ON DUPLICATE KEY UPDATE answer = '"+ tempQ.answer + "';");
-                openQuestionStat.executeUpdate();
+            String questionSql = "INSERT INTO questions (questionID, question, lecturerID, typeQuestion) " +
+                               "VALUES (?, ?, ?, ?) " +
+                               "ON DUPLICATE KEY UPDATE question = ?, typeQuestion = ?";
+            
+            try (PreparedStatement questionStmt = con.prepareStatement(questionSql)) {
+                questionStmt.setInt(1, tempQ.questionID);
+                questionStmt.setString(2, tempQ.question);
+                questionStmt.setInt(3, lecturerID);
+                questionStmt.setInt(4, tempQ.type);
+                questionStmt.setString(5, tempQ.question);
+                questionStmt.setInt(6, tempQ.type);
+                questionStmt.executeUpdate();
             }
+            
+            if (tempQ.type == 1) {
+                AmericanQuestion tempQuest = (AmericanQuestion) tempQ;
+                String answerSql = "INSERT INTO multiple_choice (questionID, answer) " +
+                                 "VALUES (?, ?) " +
+                                 "ON DUPLICATE KEY UPDATE answer = ?";
+                
+                try (PreparedStatement answerStmt = con.prepareStatement(answerSql)) {
+                    answerStmt.setInt(1, tempQ.questionID);
+                    String answerList = tempQuest.ansList.toString();
+                    answerStmt.setString(2, answerList);
+                    answerStmt.setString(3, answerList);
+                    answerStmt.executeUpdate();
+                }
+            } else {
+                String answerSql = "INSERT INTO open_question (questionID, answer) " +
+                                 "VALUES (?, ?) " +
+                                 "ON DUPLICATE KEY UPDATE answer = ?";
+                
+                try (PreparedStatement answerStmt = con.prepareStatement(answerSql)) {
+                    answerStmt.setInt(1, tempQ.questionID);
+                    answerStmt.setString(2, tempQ.answer.toString());
+                    answerStmt.setString(3, tempQ.answer.toString());
+                    answerStmt.executeUpdate();
+                }
+            }
+            
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Error updating question: " + tempQ.questionID);
+            System.err.println(e.getMessage());
+            e.printStackTrace();
         }
-        catch(SQLException e){
-            System.out.println(e);
-            System.out.println("problem to update whit question 1");
-        }
-        return true;
+        return false;
     }
 
     public void closeMySqlForDatabase(){
@@ -116,7 +143,7 @@ public class Database implements Serializable {
 
     public boolean UpdateDatabase() throws FileNotFoundException, IOException {        
         for (Question tempQ : this.allQ){
-            if(HandelAQuestion(tempQ))
+            if(handleAQuestion(tempQ))
                 return true;
         }
         return true;
@@ -136,39 +163,67 @@ public class Database implements Serializable {
         this.allQ.remove(index);
     }
 
-    private void handleDeleteFromDB(Question q){
-        PreparedStatement statement = null;
+    private void handleDeleteFromDB(Question q) {
+        if (q == null) {
+            return;
+        }
+        
         try {
             Connection con = mySql.con;
             int ID = q.questionID;
+            
             if (q instanceof AmericanQuestion) {
-                statement = con.prepareStatement("DELETE FROM multiple_choice WHERE questionID = '" + ID + "';");
+                String sql = "DELETE FROM multiple_choice WHERE questionID = ?";
+                try (PreparedStatement statement = con.prepareStatement(sql)) {
+                    statement.setInt(1, ID);
+                    statement.executeUpdate();
+                }
             } else {
-                statement = con.prepareStatement("DELETE FROM open_question WHERE questionID = '" + ID + "';");
+                String sql = "DELETE FROM open_question WHERE questionID = ?";
+                try (PreparedStatement statement = con.prepareStatement(sql)) {
+                    statement.setInt(1, ID);
+                    statement.executeUpdate();
+                }
             }
-            statement.executeUpdate();
-            PreparedStatement second = con.prepareStatement("DELETE FROM questions WHERE questionID = '" + ID + "';");
-            second.executeUpdate();
+            
+            String questionSql = "DELETE FROM questions WHERE questionID = ?";
+            try (PreparedStatement questionStmt = con.prepareStatement(questionSql)) {
+                questionStmt.setInt(1, ID);
+                questionStmt.executeUpdate();
+            }
         } catch (SQLException e) {
-            System.out.println("Error Deleting from DB!");
-            System.out.println(e);
+            System.err.println("Error deleting from DB!");
+            System.err.println(e.getMessage());
+            e.printStackTrace();
         }
     }
 
-    public void handleDeleteAns(Question q){
-        PreparedStatement statement = null;
+    public void handleDeleteAns(Question q) {
+        if (q == null) {
+            return;
+        }
+        
         try {
             Connection con = mySql.con;
             if (q instanceof AmericanQuestion) {
-                AmericanQuestion aQuestion = (AmericanQuestion)q;
-                statement = con.prepareStatement("UPDATE multiple_choice SET answer = '" + aQuestion.getAnsList().toString() + "' WHERE questionID = '" + q.questionID + "';");
+                AmericanQuestion aQuestion = (AmericanQuestion) q;
+                String sql = "UPDATE multiple_choice SET answer = ? WHERE questionID = ?";
+                try (PreparedStatement statement = con.prepareStatement(sql)) {
+                    statement.setString(1, aQuestion.getAnsList().toString());
+                    statement.setInt(2, q.questionID);
+                    statement.executeUpdate();
+                }
             } else {
-                statement = con.prepareStatement("UPDATE open_question SET answer = null WHERE questionID = '" + q.questionID + "';");
+                String sql = "UPDATE open_question SET answer = NULL WHERE questionID = ?";
+                try (PreparedStatement statement = con.prepareStatement(sql)) {
+                    statement.setInt(1, q.questionID);
+                    statement.executeUpdate();
+                }
             }
-            statement.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Error Deleting from DB!");
-            System.out.println(e);
+            System.err.println("Error deleting answer from DB!");
+            System.err.println(e.getMessage());
+            e.printStackTrace();
         }
     }
     public void deleteAmericanAns(int id, int ansId) {
@@ -291,13 +346,15 @@ public class Database implements Serializable {
 
         for (Test test : allTests) {
             try {
-                String str = "INSERT INTO exam (dateCreated, title) VALUES ( '" +
-                        test.getDate().toString() + "', '" + test.getName() + "');";
-                PreparedStatement questionStat = con.prepareStatement(str);
-                questionStat.executeUpdate();
+                String sql = "INSERT INTO exam (dateCreated, title) VALUES (?, ?)";
+                try (PreparedStatement questionStat = con.prepareStatement(sql)) {
+                    questionStat.setString(1, test.getDate().toString());
+                    questionStat.setString(2, test.getName());
+                    questionStat.executeUpdate();
+                }
             } catch (SQLException e) {
-                System.out.println(e);
-                System.out.println("problem to saveAllTestToData");
+                System.err.println("Error saving test to data: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }

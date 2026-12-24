@@ -1,1 +1,142 @@
+<<<<<<< HEAD
 /.metadata/
+=======
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+.m2/
+
+# IDE - IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+.DS_Store
+
+# IDE - Visual Studio Code
+.vscode/
+*.code-workspace
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+bin/
+.sts4-cache/
+
+# IDE - NetBeans
+nbproject/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Build Output
+out/
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Java Runtime
+*.dll
+*.exe
+*.so
+*.dylib
+
+# Javadoc
+javadoc/
+
+# Local Database
+*.db
+*.sqlite
+*.h2.db
+my_question/
+
+# Logs
+*.log
+logs/
+log.txt
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.AppleDouble
+.LSOverride
+
+# IDE Cache
+.jdi
+*.bak
+
+# User-Specific Files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Configuration Files (Sensitive)
+application.properties
+application.yml
+database.properties
+
+# Temporary Files
+*.tmp
+*.temp
+*.temp.*
+
+# Compiled Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Package Files
+*.jar.original
+*.jar.asc
+
+# Node (if used)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Backup Files
+*.backup
+*.bak
+backup/
+
+# MySQL Specific
+mysql-connector-java-*.jar
+>>>>>>> 201e7bba0fcb89db15cf22d995643628c43c0dbb

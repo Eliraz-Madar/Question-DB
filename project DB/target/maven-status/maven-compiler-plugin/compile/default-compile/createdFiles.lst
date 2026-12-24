@@ -2,6 +2,7 @@ view\ViewMenu.class
 model\sqlConnection.class
 Application\HelloController.class
 model\AmericanQuestion.class
+model\DataAccessException.class
 view\ViewMenu$6.class
 model\Department.class
 listeners\ExamEventListener.class

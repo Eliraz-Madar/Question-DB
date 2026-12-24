@@ -1,99 +1,120 @@
 package model;
 
 import java.sql.*;
-
+import io.github.cdimascio.dotenv.Dotenv;
 
 public class sqlConnection {
 
-    public static String url = "jdbc:mysql://localhost:3306/my_question";
-    public static String userName = "root";
-    public static String password = "Dvgl2206";
+    private static final Dotenv dotenv = Dotenv.load();
+    private static final String url = getEnvOrDefault("DB_URL", "jdbc:mysql://localhost:3306/my_question");
+    private static final String userName = getEnvOrDefault("DB_USER", "root");
+    private static final String password = getEnvOrDefault("DB_PASSWORD", "");
     public Connection con;
 
-    public sqlConnection(){
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("MySQL JDBC Driver not found", e);
+        }
+    }
+
+    public sqlConnection() {
         this.con = getConnection();
     }
 
-
+    private static String getEnvOrDefault(String envVar, String defaultValue) {
+        String value = dotenv.get(envVar);
+        return value != null ? value : defaultValue;
+    }
 
     public static Connection getConnection() {
         try {
             Connection conn = DriverManager.getConnection(url, userName, password);
             return conn;
-        } catch(Exception e) {
-            System.out.println("Error getting connection in sqlConnection!");}
+        } catch (SQLException e) {
+            System.err.println("Error getting connection in sqlConnection: " + e.getMessage());
+            e.printStackTrace();
+        }
         return null;
     }
 
-    public void executeQuery(String query) {
-        try
-        {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Statement st = con.createStatement();
+    public void executeQuery(String query) throws SQLException {
+        if (query == null || query.trim().isEmpty()) {
+            throw new IllegalArgumentException("Query cannot be null or empty");
+        }
+        try (Statement st = con.createStatement()) {
             st.execute(query);
-        }
-        catch (Exception ex)
-        {
-            System.out.println("Error execute from DB in executeQuery!");
+        } catch (SQLException ex) {
+            System.err.println("Error executing query: " + ex.getMessage());
+            throw ex;
         }
     }
 
-    public void executeUpdate(String query) {
-        try
-        {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Statement st = con.createStatement();
+    public void executeUpdate(String query) throws SQLException {
+        if (query == null || query.trim().isEmpty()) {
+            throw new IllegalArgumentException("Query cannot be null or empty");
+        }
+        try (Statement st = con.createStatement()) {
             st.executeUpdate(query);
-        }
-        catch (Exception ex)
-        {
-            System.out.println("Error execute from DB in executeQuery!");
+        } catch (SQLException ex) {
+            System.err.println("Error executing update: " + ex.getMessage());
+            throw ex;
         }
     }
 
-    public String executeQueryAndGetResult(String query) {
-        try
-        {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Statement st = con.createStatement();
-            ResultSet rs = st.executeQuery(query);
-            String result = "";
-            while(rs.next()) {
-                result += rs.getString(1) + "\n";
+    public String executeQueryAndGetResult(String query) throws SQLException {
+        if (query == null || query.trim().isEmpty()) {
+            throw new IllegalArgumentException("Query cannot be null or empty");
+        }
+        try (Statement st = con.createStatement()) {
+            try (ResultSet rs = st.executeQuery(query)) {
+                StringBuilder result = new StringBuilder();
+                while (rs.next()) {
+                    result.append(rs.getString(1)).append("\n");
+                }
+                return result.toString();
             }
-            return result;
-        }
-        catch (Exception ex)
-        {
-            System.out.println(ex);
-            return null;
+        } catch (SQLException ex) {
+            System.err.println("Error executing query and retrieving results: " + ex.getMessage());
+            throw ex;
         }
     }
 
-    public void saveQuestionToDB(Question question){
-        if(question == null){
+    public void saveQuestionToDB(Question question) throws SQLException {
+        if (question == null) {
             return;
         }
         try {
-            Statement st = con.createStatement();
-            if(question instanceof AmericanQuestion){
-                AmericanQuestion temp = (AmericanQuestion)question;
-                st.executeQuery("INSERT INTO multiple_choice (questionID, answer) values" +
-                    "( " + temp.getQuestionID() +"," + temp.getAnsList() + ");");
-            }else{
-                st.executeQuery("INSERT INTO open_question (questionID,answer) values" +
-                    "( " + question.getQuestionID() +", " + question.getAnswer() + " );");
+            if (question instanceof AmericanQuestion) {
+                AmericanQuestion temp = (AmericanQuestion) question;
+                String sql = "INSERT INTO multiple_choice (questionID, answer) VALUES (?, ?)";
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, temp.getQuestionID());
+                    ps.setString(2, temp.getAnsList().toString());
+                    ps.executeUpdate();
+                }
+            } else {
+                String sql = "INSERT INTO open_question (questionID, answer) VALUES (?, ?)";
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, question.getQuestionID());
+                    ps.setString(2, question.getAnswer().getAnswer());
+                    ps.executeUpdate();
+                }
             }
-        }catch(Exception e){
-        System.out.println("Error saving question to DB");
+        } catch (SQLException e) {
+            System.err.println("Error saving question to DB: " + e.getMessage());
+            throw e;
         }
     }
 
-    public void closeMySql(){
-        try {
-            this.con.close();
-        } catch (SQLException e) {
-            System.out.println("Error closing sql streem!");
+    public void closeMySql() {
+        if (con != null) {
+            try {
+                con.close();
+            } catch (SQLException e) {
+                System.err.println("Error closing database connection: " + e.getMessage());
+            }
         }
     }
 }

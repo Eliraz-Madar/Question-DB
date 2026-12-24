@@ -3,7 +3,10 @@ package view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,7 +31,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import model.sqlConnection;
 
 class ViewMenuLayoutTest {
 	@BeforeAll
@@ -43,12 +45,12 @@ class ViewMenuLayoutTest {
 
 	@Test
 	void longFormsAndNavigationRemainReachable() throws Exception {
+		assumeTrue("jdbc:invalid:test".equals(System.getenv("DB_URL")) && Files.isRegularFile(Path.of(".env")),
+				"Set DB_URL=jdbc:invalid:test and provide an .env file to run without connecting to a database");
 		CompletableFuture<Void> result = new CompletableFuture<>();
 		Platform.runLater(() -> {
-			String originalUrl = sqlConnection.url;
 			Stage stage = new Stage();
 			try {
-				sqlConnection.url = "jdbc:invalid:test";
 				stage.setX(-10000);
 				stage.setY(-10000);
 				new ViewMenu(stage);
@@ -98,7 +100,6 @@ class ViewMenuLayoutTest {
 				result.completeExceptionally(failure);
 			} finally {
 				stage.close();
-				sqlConnection.url = originalUrl;
 			}
 		});
 		result.get(30, TimeUnit.SECONDS);
